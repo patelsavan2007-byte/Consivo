@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../models/habit.dart';
+import '../features/habits/models/habit.dart';
 
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -11,86 +10,84 @@ class NotificationService {
 
   static Future<void> init() async {
     if (_initialized) return;
-    tz_data.initializeTimeZones();
+    tz.initializeTimeZones();
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const ios = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+    const ios = DarwinInitializationSettings();
+    await _plugin.initialize(
+      const InitializationSettings(android: android, iOS: ios),
     );
-    const settings = InitializationSettings(android: android, iOS: ios);
-
-    await _plugin.initialize(settings);
-    await _plugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
 
     _initialized = true;
   }
 
-  static int _notificationId(String habitId, int weekday) {
-    return habitId.hashCode.abs() % 100000 + weekday * 1000;
-  }
+  static int _notificationId(String habitId) =>
+      habitId.hashCode.abs() % 100000;
 
-  static Future<void> cancelHabitNotifications(Habit habit) async {
-    for (var day = 0; day < 7; day++) {
-      await _plugin.cancel(_notificationId(habit.id, day));
-    }
-  }
+  static Future<void> scheduleHabitReminder(Habit habit) async {
+    if (!_initialized) await init();
+    final time = habit.reminderTime;
+    if (time == null) return;
 
-  static Future<void> scheduleHabit(Habit habit, {required bool enabled}) async {
-    await cancelHabitNotifications(habit);
-    if (!enabled || habit.reminderTime == null || !habit.isActive) return;
+    final parts = time.split(':');
+    if (parts.length < 2) return;
+    final hour = int.tryParse(parts[0]) ?? 7;
+    final minute = int.tryParse(parts[1]) ?? 0;
 
-    final time = habit.reminderTime!;
-    for (final weekday in habit.frequency) {
-      final id = _notificationId(habit.id, weekday);
-      await _plugin.zonedSchedule(
-        id,
-        'Consivo reminder',
-        'Time for "${habit.name}" ${habit.icon}',
-        _nextInstance(weekday, time),
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'habit_reminders',
-            'Habit Reminders',
-            channelDescription: 'Daily habit reminder notifications',
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-          iOS: DarwinNotificationDetails(),
-        ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      );
-    }
-  }
+    await cancelHabitReminder(habit.id);
 
-  static tz.TZDateTime _nextInstance(int weekdayIndex, TimeOfDay time) {
     final now = tz.TZDateTime.now(tz.local);
-    var candidate = tz.TZDateTime(
+    var scheduled = tz.TZDateTime(
       tz.local,
       now.year,
       now.month,
       now.day,
-      time.hour,
-      time.minute,
+      hour,
+      minute,
     );
-    while (candidate.weekday - 1 != weekdayIndex) {
-      candidate = candidate.add(const Duration(days: 1));
+    if (scheduled.isBefore(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
     }
-    if (candidate.isBefore(now)) {
-      candidate = candidate.add(const Duration(days: 7));
-    }
-    return candidate;
+
+    const androidDetails = AndroidNotificationDetails(
+      'habit_reminders',
+      'Habit Reminders',
+      channelDescription: 'Daily habit reminder notifications',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+
+    await _plugin.zonedSchedule(
+      _notificationId(habit.id),
+      'Consivo',
+      '${habit.icon} Time for ${habit.name}',
+      scheduled,
+      const NotificationDetails(
+        android: androidDetails,
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
   }
 
-  static Future<void> rescheduleAll(List<Habit> habits, bool enabled) async {
+  static Future<void> cancelHabitReminder(String habitId) async {
+    if (!_initialized) return;
+    await _plugin.cancel(_notificationId(habitId));
+  }
+
+  static Future<void> rescheduleAll(List<Habit> habits) async {
     for (final habit in habits) {
-      await scheduleHabit(habit, enabled: enabled);
+      if (habit.reminderTime != null) {
+        await scheduleHabitReminder(habit);
+      }
     }
+  }
+
+  static Future<void> cancelAll() async {
+    if (!_initialized) return;
+    await _plugin.cancelAll();
   }
 }

@@ -1,5 +1,5 @@
 name: habit_tracker
-description: Consivo - A beautiful offline habit tracker.
+description: Consivo - A production habit tracker with Firebase sync.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -10,14 +10,30 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  provider: ^6.1.2
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-  flutter_local_notifications: ^18.0.1
+
+  # Firebase
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.3
+  cloud_firestore: ^5.6.7
+  firebase_analytics: ^11.4.5
+
+  # Auth
+  google_sign_in: ^6.3.0
+
+  # State
+  flutter_riverpod: ^2.6.1
+
+  # UI & charts
+  fl_chart: ^0.70.2
   google_fonts: ^6.2.1
-  uuid: ^4.5.1
-  intl: ^0.20.2
   confetti: ^0.8.0
+
+  # Utilities
+  flutter_local_notifications: ^18.0.1
+  intl: ^0.20.2
+  table_calendar: ^3.2.0
+  uuid: ^4.5.1
+  shared_preferences: ^2.5.3
   timezone: ^0.10.0
 
 dev_dependencies:

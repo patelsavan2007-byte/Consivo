@@ -1,17 +1,17 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/models/habit.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/features/auth/screens/splash_screen.dart';
 
 void main() {
-  test('Habit schedules on correct weekdays', () {
-    final habit = Habit(
-      id: '1',
-      name: 'Test',
-      icon: '✅',
-      color: '#7F77DD',
-      frequency: [0, 2, 4],
-      createdAt: DateTime(2024, 1, 1),
+  testWidgets('SplashScreen shows Consivo branding', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: SplashScreen(autoNavigate: false)),
+      ),
     );
-    expect(habit.isScheduledOn(DateTime(2024, 1, 1)), true);
-    expect(habit.isScheduledOn(DateTime(2024, 1, 2)), false);
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('Consivo'), findsOneWidget);
+    // Do not advance past the 2s splash timer — navigation requires Firebase.
   });
 }
