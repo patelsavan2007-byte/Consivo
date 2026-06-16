@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/motivational_quotes.dart';
 import '../../../core/utils/streak_calculator.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/streak_banner.dart';
@@ -19,8 +20,6 @@ class HomeScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
-
-import '../../../core/utils/motivational_quotes.dart';
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final ConfettiController _confettiController;

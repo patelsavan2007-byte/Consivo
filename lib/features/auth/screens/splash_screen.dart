@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/navigation/page_transitions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/logo.dart';
 import '../providers/auth_provider.dart';
 import 'login_screen.dart';
 import '../../shell/main_shell.dart';
@@ -19,8 +20,6 @@ class SplashScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
-
-import '../../../core/widgets/logo.dart';
 
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {

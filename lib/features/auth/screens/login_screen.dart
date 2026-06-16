@@ -6,6 +6,7 @@ import '../../../core/navigation/page_transitions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/logo.dart';
 import '../providers/auth_provider.dart';
 import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
@@ -17,8 +18,6 @@ class LoginScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
-
-import '../../../core/widgets/logo.dart';
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
