@@ -20,14 +20,18 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
+import '../../../core/utils/motivational_quotes.dart';
+
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final ConfettiController _confettiController;
+  late final String _dailyQuote;
   int _lastStreak = 0;
 
   @override
   void initState() {
     super.initState();
     _confettiController = ConfettiController(duration: const Duration(seconds: 2));
+    _dailyQuote = MotivationalQuotes.getRandom();
   }
 
   @override
@@ -56,21 +60,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _logMeasurable(Habit habit) async {
-    final controller = TextEditingController(
-      text: ref.read(todayLogProvider)?.valueFor(habit.id)?.toString() ?? '',
-    );
+    final currentLog = ref.read(todayLogProvider)?.valueFor(habit.id) ?? 0;
+    final controller = TextEditingController();
+    
     final value = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Log ${habit.name}'),
-        content: TextField(
-          controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            suffixText: habit.unit,
-            hintText: 'Target: ${habit.targetValue}',
-          ),
-          autofocus: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Goal: ${habit.targetValue} ${habit.unit}',
+              style: AppTextStyles.caption(context),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: 'Add amount',
+                suffixText: habit.unit,
+                hintText: 'e.g. 1.5',
+              ),
+              autofocus: true,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Current: $currentLog ${habit.unit}',
+              style: AppTextStyles.caption(context).copyWith(color: AppColors.primary),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -79,10 +100,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           TextButton(
             onPressed: () {
-              final parsed = double.tryParse(controller.text.trim());
-              Navigator.pop(ctx, parsed);
+              final added = double.tryParse(controller.text.trim()) ?? 0;
+              Navigator.pop(ctx, currentLog + added);
             },
-            child: const Text('Save'),
+            child: const Text('Save Progress'),
           ),
         ],
       ),
@@ -139,31 +160,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.horizontal,
-                  8,
+                  16,
                   AppSpacing.horizontal,
                   0,
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${AppDateUtils.greeting()} 👋',
-                            style: AppTextStyles.caption(context),
-                          ),
-                          Text(
+                    Text(
+                      '${AppDateUtils.greeting()} 👋',
+                      style: AppTextStyles.caption(context).copyWith(fontSize: 14),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
                             name,
-                            style: AppTextStyles.title(context),
+                            style: AppTextStyles.largeTitle(context).copyWith(fontSize: 28),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.notifications_outlined),
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.primary.withOpacity(0.1)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.lightbulb_outline, color: AppColors.primary, size: 20),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _dailyQuote,
+                              style: AppTextStyles.caption(context).copyWith(
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.notifications_outlined),
-                      color: AppColors.textSecondary,
-                      onPressed: () {},
                     ),
                   ],
                 ),

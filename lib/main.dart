@@ -29,12 +29,14 @@ Future<void> main() async {
   await NotificationService.init();
 
   final prefs = await SharedPreferences.getInstance();
+  
+  final isFirebaseConfigured = !DefaultFirebaseOptions.android.apiKey.contains('Placeholder');
 
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.surface,
+      systemNavigationBarColor: Colors.black.withOpacity(0.01),
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
@@ -44,20 +46,72 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
-      child: const ConsivoApp(),
+      child: isFirebaseConfigured ? const ConsivoApp() : const FirebaseSetupRequiredApp(),
     ),
   );
 }
 
-class ConsivoApp extends StatelessWidget {
-  const ConsivoApp({super.key});
+class FirebaseSetupRequiredApp extends StatelessWidget {
+  const FirebaseSetupRequiredApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.orange),
+                const SizedBox(height: 24),
+                const Text(
+                  'Firebase Setup Required',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'The project is using placeholder API keys. To resolve this error and enable authentication:',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    '1. Install FlutterFire CLI\n2. Run "flutterfire configure"\n3. Choose your Firebase project',
+                    style: TextStyle(fontFamily: 'monospace'),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text('See FIREBASE_SETUP.md for details.'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ConsivoApp extends ConsumerWidget {
+  const ConsivoApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+
+    return MaterialApp(
       title: 'Consivo',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: notifier.themeMode,
       home: const SplashScreen(),
     );
   }

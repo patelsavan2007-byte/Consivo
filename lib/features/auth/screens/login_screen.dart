@@ -18,6 +18,8 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
+import '../../../core/widgets/logo.dart';
+
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
@@ -87,21 +89,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 48),
+                const SizedBox(height: 60),
+                const Center(child: ConsivoLogo(size: 72)),
+                const SizedBox(height: 24),
                 Center(
                   child: Text(
                     'Consivo',
                     style: AppTextStyles.largeTitle(context).copyWith(
-                      fontSize: 28,
-                      color: AppColors.primary,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 48),
                 Text('Welcome back', style: AppTextStyles.largeTitle(context)),
                 const SizedBox(height: 8),
                 Text(
-                  'Sign in to sync your habits',
+                  'Sign in to sync your habits and progress.',
                   style: AppTextStyles.body(context).copyWith(
                     color: AppColors.textSecondary,
                   ),

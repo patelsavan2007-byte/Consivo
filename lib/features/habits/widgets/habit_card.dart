@@ -83,10 +83,23 @@ class HabitCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      _timeSubtitle,
-                      style: AppTextStyles.caption(context),
-                    ),
+                    if (habit.type == HabitType.measurable) ...[
+                      const SizedBox(height: 4),
+                      _ProgressIndicator(
+                        value: log?.valueFor(habit.id) ?? 0,
+                        target: habit.targetValue,
+                        color: habit.color,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${log?.valueFor(habit.id) ?? 0} / ${habit.targetValue} ${habit.unit}',
+                        style: AppTextStyles.caption(context),
+                      ),
+                    ] else
+                      Text(
+                        _timeSubtitle,
+                        style: AppTextStyles.caption(context),
+                      ),
                   ],
                 ),
               ),
@@ -132,27 +145,57 @@ class _MeasurableControl extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.chip),
-          border: Border.all(
-            color: completed
-                ? AppColors.success
-                : missed
-                    ? AppColors.danger
-                    : AppColors.primary,
-          ),
           color: completed
               ? AppColors.success.withValues(alpha: 0.15)
-              : AppColors.surface,
+              : AppColors.primary.withValues(alpha: 0.1),
         ),
-        child: Text(
-          value != null ? '$value ${habit.unit}' : 'Log',
-          style: AppTextStyles.caption(context).copyWith(
-            color: completed ? AppColors.success : AppColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              completed ? Icons.check_circle : Icons.add_circle_outline,
+              size: 16,
+              color: completed ? AppColors.success : AppColors.primary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              completed ? 'Done' : 'Add',
+              style: AppTextStyles.caption(context).copyWith(
+                color: completed ? AppColors.success : AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProgressIndicator extends StatelessWidget {
+  const _ProgressIndicator({
+    required this.value,
+    required this.target,
+    required this.color,
+  });
+
+  final double value;
+  final double target;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (value / target).clamp(0.0, 1.0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(2),
+      child: LinearProgressIndicator(
+        value: progress,
+        minHeight: 4,
+        backgroundColor: AppColors.border,
+        color: color,
       ),
     );
   }
