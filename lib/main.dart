@@ -30,7 +30,17 @@ Future<void> main() async {
 
   final prefs = await SharedPreferences.getInstance();
   
-  final isFirebaseConfigured = !DefaultFirebaseOptions.android.apiKey.contains('Placeholder');
+  // Robust check for placeholder keys across all platforms
+  bool checkFirebaseConfigured() {
+    try {
+      final key = DefaultFirebaseOptions.currentPlatform.apiKey;
+      return !key.contains('Placeholder') && key.isNotEmpty && key.startsWith('AIza');
+    } catch (_) {
+      return false;
+    }
+  }
+  
+  final isFirebaseConfigured = checkFirebaseConfigured();
 
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle(
